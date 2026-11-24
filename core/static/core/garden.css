@@ -5,6 +5,7 @@
   --brand-primary-hover: #244A2E; --accent-plum: #7A3E65; --text-on-plum: #3A1D31;
   --border-strong: #5E6F61; --border-soft: #C9D5C4; --status-error: #A12622; --focus-ring: #1F4E8C;
   --font-heading: "Fraunces", Georgia, serif; --font-body: "Nunito Sans", system-ui, sans-serif;
+  --page-max: 1440px; --gutter: clamp(16px, 3vw, 40px);
   --radius-pill: 999px; --radius-card: 24px; --radius-hero: 28px; --radius-input: 14px;
   font-size: 21px; color-scheme: light;
 }
@@ -34,7 +35,7 @@ button:disabled { cursor: wait; }
 .skip-link { position: absolute; left: -9999px; z-index: 100; padding: 12px; background: white; }
 .skip-link:focus { left: 16px; top: 16px; }
 .site-header { background: var(--bg-surface); border-bottom: 1px solid var(--border-soft); }
-.header-inner { max-width: 1320px; margin: auto; padding: 20px 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.header-inner { max-width: var(--page-max); margin: auto; padding: 20px var(--gutter); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; font-family: var(--font-heading); font-size: 1.65rem; font-weight: 600; letter-spacing: -.05em; text-decoration: none; }
 .brand-mark { font-size: 2rem; margin-right: 10px; }
 .brand-dot { color: var(--accent-plum); }
@@ -51,7 +52,7 @@ button:disabled { cursor: wait; }
 .segmented-words button { width: auto; padding: 4px 16px; white-space: nowrap; }
 .staff-nav { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1120px; margin: auto; padding: 8px 20px; font-size: .86rem; }
 .staff-nav a { padding: 12px 0; min-height: 48px; }
-.page-shell { max-width: 1184px; margin: auto; padding: 44px 32px 64px; min-height: 65vh; }
+.page-shell { max-width: var(--page-max); margin: auto; padding: 44px var(--gutter) 64px; min-height: 65vh; }
 .page-heading { margin-bottom: 32px; max-width: 850px; }
 .page-heading > p:not(.eyebrow) { color: var(--text-secondary); max-width: 740px; }
 .home-heading { margin-bottom: 36px; }
@@ -92,9 +93,9 @@ button:disabled { cursor: wait; }
 .activity-card { display: flex; flex-direction: column; font-size: .9rem; }
 .activity-card .activity-facts { font-weight: 700; }
 .activity-card > .text-link { margin-top: auto; }
-.site-footer { border-top: 1px solid var(--border-soft); background: var(--bg-surface); padding: 32px 32px 116px; color: var(--text-secondary); font-size: .86rem; }
-.footer-inner { max-width: 1120px; margin: auto; display: flex; justify-content: space-between; gap: 24px; }
-.footer-note { max-width: 1120px; margin: 24px auto 0; font-size: .762rem; }
+.site-footer { border-top: 1px solid var(--border-soft); background: var(--bg-surface); padding: 32px var(--gutter) 116px; color: var(--text-secondary); font-size: .86rem; }
+.footer-inner { max-width: calc(var(--page-max) - 2 * var(--gutter)); margin: auto; display: flex; justify-content: space-between; gap: 24px; }
+.footer-note { max-width: calc(var(--page-max) - 2 * var(--gutter)); margin: 24px auto 0; font-size: .762rem; }
 .assistant-layout { display: grid; grid-template-columns: minmax(0,760px) minmax(260px,1fr); gap: 24px; align-items: start; }
 .assistant-sidebar { display: grid; gap: 24px; }
 .assistant-sidebar h2 { font-size: 1.3rem; }
@@ -136,6 +137,9 @@ textarea::placeholder { color: var(--text-secondary); opacity: 1; }
 .source-content { padding: 12px 0; }
 .record-id { font-size: .762rem; }
 blockquote { margin: 12px 0; padding-left: 16px; border-left: 3px solid var(--brand-primary); }
+.read-aloud { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; margin: 0 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--bg-surface); color: var(--brand-primary); font-size: .8rem; font-weight: 700; }
+.read-aloud:hover { background: var(--bg-sage); }
+.reading-controls .read-aloud { margin: 0; white-space: nowrap; }
 .chat-launcher { position: fixed; z-index: 20; right: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 12px; min-height: 64px; max-width: calc(100vw - 32px); padding: 14px 24px; border-radius: var(--radius-pill); background: var(--brand-primary); color: white; border: 2px solid var(--bg-surface); text-decoration: none; font-size: .9rem; font-weight: 800; box-shadow: 0 4px 18px #1d2b2020; }
 .chat-launcher:hover { background: var(--brand-primary-hover); }
 .launcher-icon { font-size: 1.3rem; }
@@ -150,7 +154,7 @@ blockquote { margin: 12px 0; padding-left: 16px; border-left: 3px solid var(--br
 .staff-menu a { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; border-radius: var(--radius-pill); font-size: .86rem; font-weight: 700; text-decoration: none; }
 .staff-menu a:hover { background: var(--bg-sage); }
 .staff-menu a[aria-current="page"] { background: var(--brand-primary); color: white; }
-.chat-popup { position: fixed; inset: auto 24px 24px auto; margin: 0; width: min(480px,calc(100vw - 32px)); max-width: none; max-height: min(800px,calc(100dvh - 48px)); padding: 0; border: 2px solid var(--brand-primary); border-radius: 24px; color: var(--text-primary); background: var(--bg-surface); overflow: hidden; }
+.chat-popup { position: fixed; inset: auto 24px 24px auto; margin: 0; width: min(480px,calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 2px solid var(--brand-primary); border-radius: 24px; color: var(--text-primary); background: var(--bg-surface); overflow: hidden; }
 .chat-popup[open] { display: flex; flex-direction: column; }
 .chat-popup::backdrop { background: #14201a55; }
 .popup-heading { padding: 20px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--border-soft); flex-shrink: 0; }
@@ -162,6 +166,8 @@ blockquote { margin: 12px 0; padding-left: 16px; border-left: 3px solid var(--br
 .chat-popup .chat-composer { flex-shrink: 0; background: var(--bg-surface); }
 .chat-popup .message { padding: 16px; }
 .chat-popup .quick-questions { gap: 8px; }
+/* Once a conversation starts, give the answer the room the starter chips took. */
+.chat-popup .chat-log:has(.chat-turn) + .quick-questions { display: none; }
 .chat-popup .chip { font-size: .8rem; padding: 8px 12px; }
 .popup-footer { border-top: 1px solid var(--border-soft); padding: 8px 24px; font-size: .8rem; flex-shrink: 0; }
 .popup-footer a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
