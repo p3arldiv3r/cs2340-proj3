@@ -1,3 +1,4 @@
+{% if answer.from_web %}<p class="web-notice">From the web. Our team hasn’t checked this page yet, so please confirm details on the original page.</p>{% endif %}
 {% if answer.sources %}
 <p class="intent-pill">{% if answer.intent == 'recommendation' %}Suggestions{% elif answer.intent == 'explanation' %}Explaining{% else %}Facts{% endif %}</p>
 {% endif %}

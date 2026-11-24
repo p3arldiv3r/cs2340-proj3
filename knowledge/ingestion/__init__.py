@@ -12,6 +12,7 @@ Both yield RawDocuments (base.py). See docs/testing/ingestion.md.
 """
 
 from .base import IngestionError, Ingestor, RawDocument
+from .approved_web import ApprovedWebIngestor
 from .upload import FileUploadIngestor
 from .web import WebScrapeIngestor
 
@@ -19,11 +20,12 @@ from .web import WebScrapeIngestor
 INGESTORS = {
     FileUploadIngestor.method: FileUploadIngestor,
     WebScrapeIngestor.method: WebScrapeIngestor,
+    ApprovedWebIngestor.method: ApprovedWebIngestor,
 }
 
 
 def get_ingestor(method, **options):
-    """Return an ingestor instance for "web" or "upload"."""
+    """Return an ingestor instance for "web", "upload" or "web_search"."""
     try:
         return INGESTORS[method](**options)
     except KeyError:
@@ -32,6 +34,7 @@ def get_ingestor(method, **options):
 
 __all__ = [
     "INGESTORS",
+    "ApprovedWebIngestor",
     "FileUploadIngestor",
     "IngestionError",
     "Ingestor",

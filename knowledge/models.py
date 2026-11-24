@@ -36,3 +36,24 @@ class Chunk(models.Model):
     class Meta:
         ordering = ['document_id', 'position']
         constraints = [models.UniqueConstraint(fields=['document', 'position'], name='unique_chunk_position')]
+
+class WebCandidate(models.Model):
+    """A page found by web search, waiting for staff to approve or reject it.
+
+    The text is what the assistant quoted, so staff approve exactly what they
+    read. The question that found it is not stored: questions aren't saved.
+    """
+    PENDING, APPROVED, REJECTED = 'pending', 'approved', 'rejected'
+    STATUS_CHOICES = [(PENDING, 'Waiting for review'), (APPROVED, 'Approved'), (REJECTED, 'Rejected')]
+    url = models.URLField(max_length=2048, unique=True)
+    title = models.CharField(max_length=500)
+    text = models.TextField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    times_used = models.PositiveIntegerField(default=1)
+    found_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey('accounts.User', null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+    class Meta:
+        ordering = ['-found_at']
+    def __str__(self):
+        return self.title

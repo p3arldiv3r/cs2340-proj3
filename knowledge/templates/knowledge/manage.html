@@ -31,6 +31,41 @@
   </section>
 </div>
 
+<section aria-labelledby="review-heading">
+  <div class="section-heading"><h2 id="review-heading">Web pages waiting for review</h2></div>
+  {% if not web_search_enabled %}<p class="muted">Web search is off. Set <code>TAVILY_API_KEY</code> to turn it on.</p>{% endif %}
+  <p>When our sources have no answer, the assistant searches the web and quotes a page, marked as not yet checked. Approve a page to add it to the knowledge base, or reject it so it is never used again.</p>
+  {% if pending %}
+  <div class="review-list">
+    {% for candidate in pending %}
+    <article class="card review-card">
+      <h3>{{ candidate.title }}</h3>
+      <p class="review-meta"><a href="{{ candidate.url }}" rel="noopener noreferrer">{{ candidate.url }} <span aria-hidden="true">↗</span></a><br>Used in {{ candidate.times_used }} answer{{ candidate.times_used|pluralize }} · found {{ candidate.found_at|date:"M j, Y" }}</p>
+      <details class="source-detail"><summary>Read the text that would be added</summary><div class="review-text">{{ candidate.text|linebreaks }}</div></details>
+      <div class="review-actions">
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="candidate" value="{{ candidate.pk }}"><button class="button" type="submit">Approve <span class="visually-hidden">{{ candidate.title }}</span></button></form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="candidate" value="{{ candidate.pk }}"><button class="button button-secondary" type="submit">Reject <span class="visually-hidden">{{ candidate.title }}</span></button></form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p>Nothing to review.</p>{% endif %}
+  {% if reviewed %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <caption>Recently reviewed</caption>
+      <thead><tr><th scope="col">Page</th><th scope="col">Decision</th><th scope="col">By</th><th scope="col"><span class="visually-hidden">Undo</span></th></tr></thead>
+      <tbody>{% for candidate in reviewed %}<tr>
+        <td><a href="{{ candidate.url }}" rel="noopener noreferrer">{{ candidate.title }}</a></td>
+        <td>{{ candidate.get_status_display }} {{ candidate.reviewed_at|date:"M j" }}</td>
+        <td>{{ candidate.reviewed_by|default:"—" }}</td>
+        <td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="reopen"><input type="hidden" name="candidate" value="{{ candidate.pk }}"><button class="chip" type="submit">Undo <span class="visually-hidden">decision on {{ candidate.title }}</span></button></form></td>
+      </tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
 <section aria-labelledby="sources-heading">
   <div class="section-heading"><h2 id="sources-heading">Sources</h2></div>
   {% if sources %}

@@ -7,7 +7,7 @@ from knowledge.retrieval import terms
 @dataclass(frozen=True)
 class Citation:
     number: int
-    document_id: int
+    document_id: int | None  # None for an unreviewed web page
     title: str
     url: str
     external_id: str
@@ -28,6 +28,8 @@ class Answer:
     sources: tuple = ()
     intent: str = 'factual'
     recommendations: tuple = ()
+    # Found by web search and not yet reviewed by staff.
+    from_web: bool = False
 
 
 NO_ANSWER = "I couldn't find an answer in our sources."
@@ -47,12 +49,17 @@ def _citation(document, number, excerpt):
     )
 
 
-def _best_sentences(question, text, count):
+def _best_sentences(question, text, count, title=''):
     """Select relevant extractive sentences without adding unsupported claims."""
-    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n\n', text) if s.strip()]
+    # Markdown headings label a section; they don't answer anything.
+    text = '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
+    sentences = [' '.join(s.split()) for s in re.split(r'(?<=[.!?])\s+|\n\n', text) if s.strip()]
     if not sentences:
         return ''
     query = set(terms(question))
+    # Words that only name the document (e.g. "Book Circle") would favor any
+    # sentence repeating the name over the one that answers the question.
+    query = (query - set(terms(title))) or query
     ranked = sorted(
         range(len(sentences)),
         key=lambda i: (-len(query & set(terms(sentences[i]))), i),
@@ -202,10 +209,10 @@ def build_answer(question, retrieved, plan):
             seen, citations, recommendations, lines = set(), [], [], []
             for passage in activity_passages:
                 document = passage.chunk.document
-                if document.pk in seen:
+                if document.external_id in seen:
                     continue
-                seen.add(document.pk)
-                excerpt = _best_sentences(question, passage.chunk.text, 1)
+                seen.add(document.external_id)
+                excerpt = _best_sentences(question, passage.chunk.text, 1, document.title)
                 if not excerpt:
                     continue
                 number = len(citations) + 1
@@ -225,10 +232,10 @@ def build_answer(question, retrieved, plan):
     seen, citations, sections = set(), [], []
     for passage in retrieved:
         document = passage.chunk.document
-        if document.pk in seen:
+        if document.external_id in seen:
             continue
-        seen.add(document.pk)
-        excerpt = _best_sentences(question, passage.chunk.text, plan.sentences_per_source)
+        seen.add(document.external_id)
+        excerpt = _best_sentences(question, passage.chunk.text, plan.sentences_per_source, document.title)
         if not excerpt:
             continue
         number = len(citations) + 1
