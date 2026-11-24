@@ -118,7 +118,7 @@ button:disabled { cursor: wait; }
 .answer-copy { white-space: pre-line; }
 .muted { color: var(--text-secondary); }
 .message .muted { font-size: .86rem; }
-.quick-questions { padding: 0 24px 20px; }
+.quick-questions { padding: 4px 24px 28px; }
 .chat-composer { padding: 20px 24px; border-top: 1px solid var(--border-soft); }
 .chat-composer label { display: block; font-weight: 800; font-size: .9rem; margin-bottom: 10px; }
 .composer-row { display: flex; align-items: end; gap: 12px; }
@@ -139,6 +139,7 @@ textarea::placeholder { color: var(--text-secondary); opacity: 1; }
 blockquote { margin: 12px 0; padding-left: 16px; border-left: 3px solid var(--brand-primary); }
 .read-aloud { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; margin: 0 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--bg-surface); color: var(--brand-primary); font-size: .8rem; font-weight: 700; }
 .read-aloud:hover { background: var(--bg-sage); }
+.message .read-aloud { margin-right: 8px; }
 .reading-controls .read-aloud { margin: 0; white-space: nowrap; }
 .chat-launcher { position: fixed; z-index: 20; right: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 12px; min-height: 64px; max-width: calc(100vw - 32px); padding: 14px 24px; border-radius: var(--radius-pill); background: var(--brand-primary); color: white; border: 2px solid var(--bg-surface); text-decoration: none; font-size: .9rem; font-weight: 800; box-shadow: 0 4px 18px #1d2b2020; }
 .chat-launcher:hover { background: var(--brand-primary-hover); }
@@ -232,7 +233,7 @@ blockquote { margin: 12px 0; padding-left: 16px; border-left: 3px solid var(--br
   .chat-popup { inset: 12px; width: auto; max-height: calc(100dvh - 24px); }
   .chat-card-heading,.chat-log,.chat-composer { padding: 20px 16px; }
   .message { padding: 16px; }
-  .quick-questions { padding: 0 16px 16px; }
+  .quick-questions { padding: 4px 16px 24px; }
   .composer-row { flex-wrap: wrap; }
   .composer-row textarea { flex-basis: 100%; }
   .composer-row .button { width: 100%; }
