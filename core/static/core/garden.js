@@ -54,6 +54,7 @@
   }));
   popup?.querySelector('[data-close-chat]')?.addEventListener('click', () => popup.close());
   popup?.addEventListener('close', () => {
+    stopReading();
     opener?.setAttribute('aria-expanded', 'false');
     opener?.focus();
   });
@@ -96,6 +97,83 @@
       article.append(element('div', 'answer-copy', answer.text));
     }
     appendSources(article, answer.sources);
+  }
+
+  // Read aloud uses the browser's own voice, so there is nothing to install.
+  // Buttons are only added where the browser supports speech.
+  const speech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
+  const blockSelector = 'h1,h2,h3,h4,p,li,dt,dd,th,td,blockquote,summary,.answer-copy';
+  const inlineSelector = 'a,button,.recommendation-tag';
+  const skipSelector = '[aria-hidden="true"],[hidden],script,style,form,.read-aloud,.message-label,.intent-pill,.quick-questions,.source-list,.recommendation-citation';
+  function readableText(container) {
+    const copy = container.cloneNode(true);
+    copy.querySelectorAll(skipSelector).forEach(node => node.remove());
+    copy.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+    // Innermost blocks, plus links and buttons that sit outside any block, in reading order.
+    return [...copy.querySelectorAll(`${blockSelector},${inlineSelector}`)]
+      .filter(node => node.matches(blockSelector) ? !node.querySelector(blockSelector) : !node.parentElement.closest(blockSelector))
+      .map(node => node.textContent.replace(/[^\S\n]+/g, ' ').trim())
+      .filter(Boolean);
+  }
+  let readingButton;
+  let readingSession = 0;
+  let utterances = []; // Held so Chrome does not drop their end events.
+  function showReading(button, reading) {
+    button.querySelector('[data-read-icon]').textContent = reading ? '■' : '▶\uFE0E';
+    button.querySelector('[data-read-label]').textContent = reading ? 'Stop reading' : button.dataset.idleLabel;
+  }
+  function stopReading() {
+    if (!speech) return;
+    readingSession += 1;
+    speech.cancel();
+    utterances = [];
+    if (readingButton) showReading(readingButton, false);
+    readingButton = undefined;
+  }
+  function toggleReading(button, chunks) {
+    const wasReading = readingButton === button;
+    stopReading();
+    if (wasReading) return;
+    // One sentence per utterance: Chrome stops long utterances partway through.
+    const sentences = chunks.flatMap(chunk => chunk.split(/\n+/)).flatMap(chunk => chunk.match(/[^.!?]+(?:[.!?]+|$)/g) || [chunk]).map(text => text.trim()).filter(Boolean);
+    if (!sentences.length) return;
+    const session = readingSession;
+    readingButton = button;
+    showReading(button, true);
+    utterances = sentences.map(text => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = root.lang || 'en';
+      utterance.rate = 0.9;
+      return utterance;
+    });
+    const last = utterances[utterances.length - 1];
+    last.onend = last.onerror = () => { if (session === readingSession) stopReading(); };
+    utterances.forEach(utterance => speech.speak(utterance));
+  }
+  function readAloudButton(idleLabel, getChunks) {
+    const button = element('button', 'read-aloud');
+    button.type = 'button';
+    button.dataset.idleLabel = idleLabel;
+    const icon = element('span', '', '▶\uFE0E');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.dataset.readIcon = '';
+    const label = element('span', '', idleLabel);
+    label.dataset.readLabel = '';
+    button.append(icon, label);
+    button.addEventListener('click', () => toggleReading(button, getChunks()));
+    return button;
+  }
+  function addReadAloud(article) {
+    if (!speech) return;
+    const button = readAloudButton('Read aloud', () => readableText(article));
+    const label = article.querySelector('.message-label');
+    if (label) label.after(button); else article.prepend(button);
+  }
+  if (speech) {
+    const main = document.querySelector('main');
+    document.querySelector('.reading-controls')?.append(readAloudButton('Read page aloud', () => readableText(main)));
+    document.querySelectorAll('.message-assistant').forEach(addReadAloud);
+    window.addEventListener('pagehide', stopReading);
   }
 
   function appendSources(article, sources) {
@@ -141,6 +219,12 @@
       input.focus();
     }));
     stop.addEventListener('click', () => controller?.abort());
+    // Enter sends; Shift+Enter adds a new line. Skip while an IME is composing text.
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      if (typeof form.requestSubmit === 'function') form.requestSubmit(); else send.click();
+    });
     form.addEventListener('submit', async event => {
       if (!window.fetch || !window.AbortController) return;
       event.preventDefault();
@@ -171,12 +255,14 @@
         const reply = element('article', 'message message-assistant');
         reply.append(element('p', 'message-label', 'Assistant'));
         appendAnswer(reply, answer);
+        addReadAloud(reply);
         const turn = element('div', 'chat-turn');
         turn.append(message('You', question), reply);
         log.append(turn);
         // Preserve any new draft typed while this answer was being prepared.
         if (input.value.trim() === question) input.value = '';
-        log.scrollTop = log.scrollHeight;
+        // Show the start of the new turn so long answers are read from the top down.
+        log.scrollTop += turn.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
         status.textContent = '';
       } catch (error) {
         errors.textContent = error.name === 'AbortError' ? 'The request stopped. Your question is still here; you can send it again.' : error.message;

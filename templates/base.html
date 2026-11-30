@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'core/garden.css' %}?v=us8-20261110">
-  <script src="{% static 'core/garden.js' %}?v=us8-20261110" defer></script>
+  <link rel="stylesheet" href="{% static 'core/garden.css' %}?v=20261123">
+  <script src="{% static 'core/garden.js' %}?v=20261123" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -22,7 +22,7 @@
         <a href="{% url 'assistant:chat' %}" {% if request.resolver_match.namespace == 'assistant' %}aria-current="page"{% endif %}><span aria-hidden="true">☏</span> Assistant</a>
         <a href="{% url 'core:help' %}" {% if request.resolver_match.url_name == 'help' %}aria-current="page"{% endif %}><span aria-hidden="true">?</span> Help</a>
       </nav>
-      <div class="reading-controls" aria-label="Reading preferences">
+      <div class="reading-controls" role="group" aria-label="Reading preferences">
         <span class="control-label">Text size</span>
         <div class="segmented" role="group" aria-label="Text size">
           <button type="button" data-text-size="standard" aria-pressed="true" aria-label="Standard text size">A</button>
