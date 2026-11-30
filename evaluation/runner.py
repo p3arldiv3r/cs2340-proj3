@@ -39,7 +39,8 @@ def run_evaluation():
         feedback = []
         success = False
         try:
-            answer = answer_question(case.question)
+            # Evaluate our own sources only: web results change and cost credits.
+            answer = answer_question(case.question, allow_web=False)
             actual = answer.text
             source_ids = list(dict.fromkeys(source.external_id for source in answer.sources))
             missing_phrases = [phrase for phrase in case.expected_phrases if phrase.casefold() not in actual.casefold()]

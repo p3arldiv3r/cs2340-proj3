@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 
@@ -61,6 +62,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.web_search",
             ],
         },
     },
@@ -96,6 +98,16 @@ USE_TZ = True
 
 # Monitoring: answers slower than this (95th percentile) are flagged.
 ASSISTANT_LATENCY_TARGET_MS = int(os.environ.get("ASSISTANT_LATENCY_TARGET_MS", "2000"))
+
+# Web search fallback (Tavily). Off unless TAVILY_API_KEY is set. Searches only
+# TAVILY_DOMAINS (comma-separated); set it to an empty string to search the whole web.
+TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "")
+TAVILY_DOMAINS = [d.strip() for d in os.environ.get("TAVILY_DOMAINS", (
+    "aarp.org,ncoa.org,nia.nih.gov,medlineplus.gov,cdc.gov,acl.gov,usa.gov,seniorplanet.org"
+)).split(",") if d.strip()]
+TAVILY_TIMEOUT_SECONDS = 8
+if sys.argv[1:2] == ["test"]:
+    TAVILY_API_KEY = ""  # Tests never call the real service.
 
 
 STATIC_URL = "static/"

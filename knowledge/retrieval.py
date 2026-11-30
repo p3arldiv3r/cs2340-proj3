@@ -1,4 +1,5 @@
 """Deterministic lexical retrieval for a small curated corpus."""
+import difflib
 import math
 import re
 from collections import Counter
@@ -10,8 +11,42 @@ SYNONYMS = {'friends': 'social', 'friend': 'social', 'friendship': 'social', 'lo
 SYNONYMS.update({'connection': 'social', 'connections': 'social', 'connected': 'social',
                  'socially': 'social', 'isolation': 'loneliness', 'isolated': 'loneliness'})
 
+def stem(word):
+    """Light suffix stripping so "joining", "joined" and "joins" all match "join"."""
+    if len(word) <= 4 or word.isdigit():
+        return word
+    if word.endswith('ies'):
+        return word[:-3] + 'y'
+    if word.endswith('es') and word[:-2].endswith(('s', 'x', 'z', 'ch', 'sh')):
+        return word[:-2]
+    if word.endswith('s') and not word.endswith(('ss', 'us', 'is')):
+        word = word[:-1]  # Then "meetings" continues on to "meet".
+    for suffix in ('ing', 'ed'):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not word.endswith('eed'):
+            base = word[:-len(suffix)]
+            # "running" -> "run", but keep "call" -> "call".
+            if len(base) > 3 and base[-1] == base[-2] and base[-1] not in 'lsz':
+                base = base[:-1]
+            return base
+    return word
+
+def normalize(word):
+    word = stem(SYNONYMS.get(word, word))
+    return SYNONYMS.get(word, word)
+
 def terms(text):
-    return [SYNONYMS.get(w, w) for w in re.findall(r'[a-z0-9]+', text.lower()) if w not in STOP_WORDS]
+    return [normalize(w) for w in re.findall(r'[a-z0-9]+', text.lower()) if w not in STOP_WORDS]
+
+def correct_typos(query, vocabulary):
+    """Swap a misspelled query word for the closest word our sources use."""
+    corrected = set()
+    for word in query:
+        if word in vocabulary or len(word) < 4 or word.isdigit():
+            corrected.add(word)
+            continue
+        close = difflib.get_close_matches(word, vocabulary, n=1, cutoff=0.8)
+        corrected.add(close[0] if close else word)
+    return corrected
 
 @dataclass(frozen=True)
 class Passage:
@@ -25,6 +60,7 @@ def retrieve(question, top_k=4):
     chunks = list(Chunk.objects.select_related('document__source').all())
     corpus = [terms(c.document.title + ' ' + c.text + ' ' + ' '.join(str(v) for v in c.document.metadata.values())) for c in chunks]
     frequencies = Counter(w for words in corpus for w in set(words))
+    query = correct_typos(query, frequencies.keys())
     ranked = []
     for chunk, words in zip(chunks, corpus):
         metadata = chunk.document.metadata

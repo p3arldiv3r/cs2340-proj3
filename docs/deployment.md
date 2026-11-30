@@ -27,6 +27,8 @@ Set these variables in your hosting configuration (the app does not automaticall
 * `WELLNESS_ALLOWED_HOSTS`: your hostname, e.g. `yourname.pythonanywhere.com`
 * `WELLNESS_DATABASE_PATH`: absolute path to SQLite on persistent writable storage
 * `WELLNESS_TRUST_PROXY=true` only if the host's reverse proxy strips client-supplied forwarded headers and reliably sets X-Forwarded-Proto
+* `TAVILY_API_KEY` (optional): turns on web search when our sources have no answer. Pages it finds are labeled as unreviewed and wait under "Web pages waiting for review" on the Knowledge base page until staff approve or reject them. `api.tavily.com` is on PythonAnywhere's free-account allowlist.
+* `TAVILY_DOMAINS` (optional): comma-separated sites to search. Defaults to a short trusted list in `wellness/settings.py`; set it to an empty string to search the whole web.
 
 Deploy code and install requirements, then run:
 

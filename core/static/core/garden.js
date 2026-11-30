@@ -71,6 +71,7 @@
     return article;
   }
   function appendAnswer(article, answer) {
+    if (answer.from_web) article.append(element('p', 'web-notice', 'From the web. Our team hasn’t checked this page yet, so please confirm details on the original page.'));
     if (answer.sources?.length) {
       const labels = { factual: 'Facts', explanation: 'Explaining', recommendation: 'Suggestions' };
       article.append(element('p', 'intent-pill', labels[answer.intent] || 'Facts'));
