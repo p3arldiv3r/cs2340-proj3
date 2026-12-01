@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Review events{% endblock %}
+{% block content %}
+<div class="page-heading"><a class="back-link" href="{{ back_url }}">← Back to program list</a><p class="eyebrow">Step 2 of 2 · Review and confirm</p><h1>Review {{ drafts|length }} event{{ drafts|length|pluralize }}</h1></div>
+<form method="post" action="{% url 'planner:review' %}" class="review-layout" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}<div class="form-errors" role="alert">{% for error in form.consent.errors %}{{ error }}{% endfor %}{% for error in form.reminders.errors %}{{ error }}{% endfor %}</div>{% endif %}
+  <div class="event-drafts">
+    {% for draft in drafts %}
+    <input type="hidden" name="program" value="{{ draft.document.pk }}">
+    <section class="card event-draft" aria-labelledby="draft-{{ draft.document.pk }}">
+      <h2 id="draft-{{ draft.document.pk }}">{{ draft.document.title }}</h2>
+      <dl class="event-fields">
+        <dt>First date</dt><dd>{{ draft.first_start|date:"D, M j" }}, {{ draft.first_start|time:"g:i" }}–{{ draft.first_end|time:"g:i A" }}</dd>
+        <dt>Repeats</dt><dd>Every week: {{ draft.schedule.describe }}</dd>
+        <dt>Time zone</dt><dd>{{ draft.first_start|date:"T" }} ({{ draft.time_zone }})</dd>
+        {% if draft.location %}<dt>Where</dt><dd>{{ draft.location }}</dd>{% endif %}
+        {% if draft.document.public_url %}<dt>Link</dt><dd><a href="{{ draft.document.public_url }}" rel="noopener noreferrer">{{ draft.document.public_url }}</a></dd>{% endif %}
+        <dt>Calendar</dt><dd>My calendar (you can export it later)</dd>
+      </dl>
+      <p class="muted">{{ draft.summary }}</p>
+    </section>
+    {% endfor %}
+  </div>
+  <aside class="card review-side">
+    <fieldset class="reminder-choices">
+      <legend><h2>Remind me</h2></legend>
+      {% for choice in form.reminders %}<label class="check-row">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>{% endfor %}
+    </fieldset>
+    <label class="check-row consent"><input type="checkbox" name="consent" required {% if form.consent.value %}checked{% endif %} {% if form.consent.errors %}aria-invalid="true"{% endif %}> <span>I confirm these details and allow Assistant to create {{ drafts|length }} event{{ drafts|length|pluralize }} in My calendar.</span></label>
+    <div class="form-actions"><button class="button" type="submit">Add {{ drafts|length }} event{{ drafts|length|pluralize }}</button><a class="button button-secondary" href="{{ back_url }}">Back to program list</a></div>
+  </aside>
+</form>
+{% endblock %}

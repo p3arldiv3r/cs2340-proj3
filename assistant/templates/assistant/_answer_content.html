@@ -1,6 +1,6 @@
 {% if answer.from_web %}<p class="web-notice">From the web. Our team hasn’t checked this page yet, so please confirm details on the original page.</p>{% endif %}
 {% if answer.sources %}
-<p class="intent-pill">{% if answer.intent == 'recommendation' %}Suggestions{% elif answer.intent == 'explanation' %}Explaining{% else %}Facts{% endif %}</p>
+<p class="intent-pill">{% if answer.intent == 'program_list' %}Your list{% elif answer.intent == 'recommendation' %}Suggestions{% elif answer.intent == 'explanation' %}Explaining{% else %}Facts{% endif %}</p>
 {% endif %}
 {% if answer.recommendations %}
 <div class="recommendation-list" aria-label="Suggested activities">
@@ -13,9 +13,12 @@
     </div>
     {% endif %}
     <p>{{ activity.description }}</p>
+    {% if activity.schedule %}<p class="recommendation-schedule"><strong>When:</strong> {{ activity.schedule }}</p>{% endif %}
+    {% if activity.calendar_url %}<a class="button button-secondary calendar-link" href="{{ activity.calendar_url }}" >Add to My calendar<span class="visually-hidden">: {{ activity.title }}</span></a>{% endif %}
   </article>
   {% endfor %}
 </div>
+{% if answer.calendar_url %}<p class="calendar-actions"><a class="button calendar-link" href="{{ answer.calendar_url }}">Choose programs for My calendar</a></p>{% endif %}
 {% else %}
 <div class="answer-copy">{{ answer.text|linebreaksbr }}</div>
 {% endif %}

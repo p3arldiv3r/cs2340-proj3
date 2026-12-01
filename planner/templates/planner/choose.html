@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Choose programs{% endblock %}
+{% block content %}
+<div class="page-heading"><a class="back-link" href="{% url 'assistant:chat' %}">← Back to your assistant</a><p class="eyebrow">Step 1 of 2 · Nothing is added yet</p><h1>Choose programs for My calendar</h1></div>
+{% include "planner/_messages.html" %}
+{% if rows %}
+<form method="get" action="{% url 'planner:review' %}" class="choose-form">
+  <fieldset class="program-choices">
+    <legend class="visually-hidden">Suggested programs</legend>
+    {% for row in rows %}
+    <label class="program-choice{% if not row.selectable %} is-disabled{% endif %}">
+      <input type="checkbox" name="program" value="{{ row.document.pk }}" {% if row.checked %}checked{% endif %} {% if not row.selectable %}disabled{% endif %}>
+      <span class="program-choice-body">
+        <span class="program-choice-title">{{ row.document.title }}</span>
+        {% if row.tags %}<span class="recommendation-tags">{% for tag in row.tags %}<span class="recommendation-tag">{{ tag }}</span>{% endfor %}</span>{% endif %}
+        <span class="program-choice-text">{{ row.summary }}</span>
+        {% if row.already %}<span class="program-choice-note">Already in My calendar.</span>
+        {% elif row.schedule %}<span class="program-choice-when"><strong>When:</strong> {{ row.schedule.describe }}</span>
+        {% else %}<span class="program-choice-note">No set schedule is listed, so it can’t be added. Check with the organizer.</span>{% endif %}
+      </span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <div class="sticky-summary">
+    <p><strong>{{ selectable_count }} program{{ selectable_count|pluralize }} can be added.</strong></p>
+    <button class="button" type="submit" {% if not selectable_count %}disabled{% endif %}>Review events</button>
+  </div>
+</form>
+{% else %}
+<section class="card"><h2>No suggestions yet.</h2><p>Ask your assistant for activity ideas, like “Find free online morning activities”. Then ask it to add them to your calendar.</p><a class="button" href="{% url 'assistant:chat' %}">Open your assistant ↗</a></section>
+{% endif %}
+{% endblock %}

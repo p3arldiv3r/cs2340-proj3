@@ -45,7 +45,9 @@ _EXPLANATION = re.compile(
 )
 _RECOMMENDATION = re.compile(
     r'\b(?:recommend\w*|suggest\w*|find|looking for|ideas?|options?|'
-    r'activities|programs|groups|classes|what can i (?:do|join|try))\b',
+    r'activities|programs|groups|classes|what can i (?:do|join|try)|'
+    r'what should i (?:do|join|try)|(?:something|anything|things)(?: \w+)? to do|'
+    r'(?:an?|any|some|another)(?: \w+){0,2} (?:activity|program|class|group|club))\b',
     re.IGNORECASE,
 )
 _FACT_LOOKUP = re.compile(r'\b(?:how much|how many|what time|how long)\b', re.IGNORECASE)

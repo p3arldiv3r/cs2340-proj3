@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="page-heading"><a class="back-link" href="{% url 'core:home' %}">← Back to home</a><p class="eyebrow">A place to keep your plans</p><h1>Create an account</h1></div>
+<section class="card form-card" aria-labelledby="signup-heading">
+  <h2 id="signup-heading">Your details</h2>
+  <form method="post" action="{% url 'accounts:signup' %}" class="form-stack" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}<div class="form-errors" role="alert">Please fix the {{ form.errors|length }} problem{{ form.errors|length|pluralize }} below.</div>{% endif %}
+    {% for field in form %}{{ field.as_field_group }}{% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-actions"><button class="button" type="submit">Create account</button></div>
+  </form>
+  <p class="muted">Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a>.</p>
+</section>
+{% endblock %}

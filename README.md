@@ -36,7 +36,10 @@ Question -> intent-specific prompt plan -> ranked retrieval -> grounded response
 - `assistant/views.py` and templates: public question form, answers, expandable evidence and original-source links.
 - `core/` and shared templates: responsive Garden home, activities, help, and staff layouts; browser-local text size and contrast controls.
 - Every application page includes a bottom-right assistant launcher. Its native dialog uses the same chat component and CSRF-protected `/assistant/ask/` service as the full-page assistant. Escape/Close returns focus to the launcher; mobile uses an expanded panel above the page. The launcher links to the full-page assistant when JavaScript is unavailable.
-- `accounts/`: custom Django user. Chat does not require login or save conversation history.
+- `assistant/program_list.py`: “your list”. Programs the assistant suggests are remembered by ID in the session (a visitor's list ends when the browser closes; questions are still not saved). Asking “Make a list of the programs you recommended and add them to my calendar” lists them with their schedules and links to My calendar. Schedules come only from a program record's `days`, `start_time` and `end_time` fields; a program without them is listed but can't be added. “Clear my list” empties it.
+- `planner/`: My calendar (DESIGN.md Story 13), for signed-in users. Choose programs → review every field and confirm → events saved (a copy of the program details, so reloading the knowledge base doesn't change them). My calendar shows the next 28 days and each event, with exports: `.ics` download, per-event “Add to Google Calendar” links, and a private subscription link (Google, Apple, Outlook) that can be reset. Subscriptions need the site to be publicly reachable.
+- `accounts/`: custom Django user with sign up, sign in and sign out at `/accounts/`.
+Chat does not require login or save conversation history.
 - `monitoring/`: every chat question is logged (time, channel, response time, success, number of sources; never the question text). Staff see latency percentiles against `ASSISTANT_LATENCY_TARGET_MS` (default 2000), failures, and usage at `/monitoring/`.
 - `evaluation/`: future work; page remains a staff-only placeholder.
 

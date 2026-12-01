@@ -7,6 +7,21 @@ from dataclasses import dataclass
 from .models import Chunk
 
 STOP_WORDS = set('a an the is are was were be do does can could would should i me my you your we our to of for in on at and or with about what which how why when where please tell find some any information'.split())
+# Conversational filler: people ask "what's an activity you'd recommend for me,
+# I'm a morning person". Only words that could name a topic should count, or the
+# 30% match rule below rejects every record. Contractions split on the
+# apostrophe ("what's" -> "what", "s"), so the leftover pieces are listed too.
+FILLER_WORDS = set('''
+s t m d ll re ve im ive id youre youd its thats theres whats hows
+that this these those it there here they them their he she him her his us who whom whose
+am has have had having been being will shall might may must also just really very so too
+maybe kind sort kinda thing things something anything stuff someone anyone
+like love enjoy want wanted wants need needs looking look interested
+recommend recommended recommendation recommendations suggest suggested suggestion suggestions
+idea ideas option options good great nice fun best better
+person people guy type into get go going give show let know think guess
+'''.split())
+STOP_WORDS |= FILLER_WORDS
 SYNONYMS = {'friends': 'social', 'friend': 'social', 'friendship': 'social', 'lonely': 'loneliness', 'activities': 'activity', 'programs': 'program', 'groups': 'group', 'books': 'book', 'costs': 'cost'}
 SYNONYMS.update({'connection': 'social', 'connections': 'social', 'connected': 'social',
                  'socially': 'social', 'isolation': 'loneliness', 'isolated': 'loneliness'})
@@ -48,6 +63,19 @@ def correct_typos(query, vocabulary):
         corrected.add(close[0] if close else word)
     return corrected
 
+# Asking for "an activity" or "some classes" means any program record, even if
+# its text never uses that word. Applied after normalize(), so plurals match too.
+CATEGORY_WORDS = {'activity', 'program', 'class', 'group', 'event', 'club', 'session', 'meetup'}
+ACTIVITY_FIELDS = ('format', 'time_of_day', 'cost')
+
+
+def _document_terms(document, text):
+    words = terms(document.title + ' ' + text + ' ' + ' '.join(str(v) for v in document.metadata.values()))
+    if any(key in document.metadata for key in ACTIVITY_FIELDS):
+        words += sorted(CATEGORY_WORDS)
+    return words
+
+
 @dataclass(frozen=True)
 class Passage:
     chunk: Chunk
@@ -58,7 +86,7 @@ def retrieve(question, top_k=4):
     if not query or top_k <= 0:
         return []
     chunks = list(Chunk.objects.select_related('document__source').all())
-    corpus = [terms(c.document.title + ' ' + c.text + ' ' + ' '.join(str(v) for v in c.document.metadata.values())) for c in chunks]
+    corpus = [_document_terms(c.document, c.text) for c in chunks]
     frequencies = Counter(w for words in corpus for w in set(words))
     query = correct_typos(query, frequencies.keys())
     ranked = []
@@ -81,6 +109,10 @@ def retrieve(question, top_k=4):
         counts = Counter(words)
         matched = query & counts.keys()
         if not matched or len(matched) / len(query) < 0.3:
+            continue
+        # "Groups for loneliness" must match loneliness, not just any group.
+        topic = query - CATEGORY_WORDS
+        if topic and not matched & topic:
             continue
         score = sum(math.log(1 + len(chunks) / frequencies[w]) * counts[w] / (counts[w] + 1) for w in matched)
         score *= len(matched) / len(query)

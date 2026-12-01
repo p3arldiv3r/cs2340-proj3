@@ -5,10 +5,26 @@ from django.shortcuts import render
 from django.views.decorators.http import require_http_methods, require_POST
 from monitoring.models import QueryLog
 from monitoring.services import timed_answer
+from . import program_list
 from .forms import QuestionForm
 from .rag import answer_question
 
 logger = logging.getLogger(__name__)
+
+
+def _respond(request, question, channel):
+    """Answer a question, or show or clear the list of programs suggested so far."""
+    kind = program_list.request_type(question)
+    if kind == 'clear':
+        program_list.forget(request.session)
+        return timed_answer(program_list.cleared_answer, question, channel)
+    if kind == 'list':
+        return timed_answer(program_list.list_answer, question, channel,
+                            document_ids=program_list.saved(request.session))
+    answer = timed_answer(answer_question, question, channel, user=request.user)
+    program_list.remember(request.session, answer)
+    return answer
+
 
 @require_http_methods(['GET', 'POST'])
 def chat(request):
@@ -19,7 +35,7 @@ def chat(request):
     if request.method == 'POST' and form.is_valid():
         question = form.cleaned_data['question']
         try:
-            answer = timed_answer(answer_question, question, QueryLog.PAGE, user=request.user)
+            answer = _respond(request, question, QueryLog.PAGE)
         except Exception:
             logger.exception('Question answering failed')
             form.add_error(None, 'We could not answer right now. Please try again shortly.')
@@ -34,8 +50,9 @@ def ask(request):
     if not form.is_valid():
         return JsonResponse({'error': 'Enter a question between 1 and 1,000 characters.'}, status=400)
     try:
-        answer = timed_answer(answer_question, form.cleaned_data['question'], QueryLog.POPUP, user=request.user)
+        answer = _respond(request, form.cleaned_data['question'], QueryLog.POPUP)
     except Exception:
         logger.exception('Question answering failed')
         return JsonResponse({'error': 'We could not answer right now. Please try again shortly.'}, status=503)
     return JsonResponse(asdict(answer))
+
