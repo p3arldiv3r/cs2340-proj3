@@ -20,6 +20,10 @@ class Recommendation:
     description: str
     tags: tuple
     source_number: int
+    document_id: int | None = None
+    # Only set on the "your list" answer: when it meets and a calendar link.
+    schedule: str = ''
+    calendar_url: str = ''
 
 
 @dataclass(frozen=True)
@@ -30,6 +34,8 @@ class Answer:
     recommendations: tuple = ()
     # Found by web search and not yet reviewed by staff.
     from_web: bool = False
+    # A calendar file for every scheduled program in the answer, if any.
+    calendar_url: str = ''
 
 
 NO_ANSWER = "I couldn't find an answer in our sources."
@@ -218,7 +224,7 @@ def build_answer(question, retrieved, plan):
                 number = len(citations) + 1
                 citations.append(_citation(document, number, excerpt))
                 tags = _recommendation_tags(document)
-                recommendations.append(Recommendation(document.title, excerpt, tags, number))
+                recommendations.append(Recommendation(document.title, excerpt, tags, number, document_id=document.pk))
                 details = '; '.join(tags)
                 lines.append(f'{document.title} [{number}]\n{excerpt}' + (f'\n{details}' if details else ''))
                 if len(citations) >= plan.max_sources:

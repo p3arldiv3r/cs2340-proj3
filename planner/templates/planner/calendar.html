@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My calendar{% endblock %}
+{% block content %}
+<div class="page-heading"><a class="back-link" href="{% url 'core:home' %}">← Back to home</a><p class="eyebrow">Your plans, at your pace</p><h1>My calendar</h1></div>
+{% include "planner/_messages.html" %}
+<section class="card month-card" aria-labelledby="month-heading">
+  <div class="month-header">
+    <a class="button button-secondary month-nav" href="?month={{ previous_month }}"><span aria-hidden="true">←</span> Previous<span class="visually-hidden"> month</span></a>
+    <div class="month-title">
+      <h2 id="month-heading">{{ month|date:"F Y" }}</h2>
+      {% if not is_this_month %}<a class="text-link" href="{% url 'planner:calendar' %}">Back to this month</a>{% endif %}
+    </div>
+    <a class="button button-secondary month-nav" href="?month={{ next_month }}">Next<span class="visually-hidden"> month</span> <span aria-hidden="true">→</span></a>
+  </div>
+  <table class="month-grid">
+    <caption class="visually-hidden">{{ month|date:"F Y" }}: {{ month_count }} class{{ month_count|pluralize:"es" }}</caption>
+    <thead>
+      <tr>{% for short, full in weekdays %}<th scope="col"><abbr title="{{ full }}">{{ short }}</abbr></th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for week in weeks %}
+      <tr>
+        {% for day in week %}
+        <td class="day{% if not day.in_month %} is-outside{% endif %}{% if day.is_today %} is-today{% endif %}{% if day.items %} has-events{% endif %}" {% if day.is_today %}aria-current="date"{% endif %}>
+          <div class="day-label">
+            <span class="day-number" aria-hidden="true">{{ day.date.day }}</span>
+            <span class="day-full">{{ day.date|date:"l, F j" }}</span>
+            {% if day.is_today %}<span class="today-badge">Today</span>{% endif %}
+          </div>
+          {% if day.items %}
+          <ul class="day-events">
+            {% for start, event in day.items %}
+            <li><a class="day-event" href="#event-{{ event.pk }}"><span class="day-event-time">{{ start|time:"g:i A" }}</span> <span class="day-event-title">{{ event.title }}</span></a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if not month_count %}<p class="month-empty">{% if events %}No classes this month.{% else %}No events yet. Ask your assistant for activity ideas, then ask it to add them to your calendar.{% endif %}</p>{% endif %}
+</section>
+{% if events %}
+<div class="calendar-layout">
+  <section class="events-section" aria-labelledby="events-heading">
+    <h2 id="events-heading">Your events</h2>
+    <div class="event-list">
+      {% for event in events %}
+      <article class="card event-card" id="event-{{ event.pk }}" tabindex="-1">
+        <h3>{{ event.title }}</h3>
+        <p><strong>When:</strong> {{ event.schedule_text }}, starting {{ event.starts_on|date:"D, M j" }}</p>
+        {% if event.location %}<p><strong>Where:</strong> {{ event.location }}</p>{% endif %}
+        <p><strong>Reminders:</strong> {% if event.reminder_labels %}{{ event.reminder_labels|join:", " }}{% else %}None{% endif %}</p>
+        {% if event.description %}<p class="muted">{{ event.description }}</p>{% endif %}
+        {% if event.url %}<p><a href="{{ event.url }}" rel="noopener noreferrer">Program page ↗</a></p>{% endif %}
+        <div class="form-actions">
+          <a class="button button-secondary" href="{{ event.google_url }}" rel="noopener noreferrer">Add to Google Calendar ↗<span class="visually-hidden">: {{ event.title }}</span></a>
+          <form method="post" action="{% url 'planner:remove' event.pk %}">{% csrf_token %}<button class="text-button" type="submit">Remove<span class="visually-hidden"> {{ event.title }}</span> from My calendar</button></form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card calendar-side" aria-labelledby="export-heading">
+    <h2 id="export-heading">Add to another calendar</h2>
+    <h3>Download a file</h3>
+    <a class="button button-secondary" href="{% url 'planner:export' %}" download>Download calendar (.ics)</a>
+    <h3>Keep it in sync</h3>
+    <div class="form-actions">
+      <a class="button button-secondary" href="{{ google_subscribe_url }}" rel="noopener noreferrer">Subscribe in Google Calendar ↗</a>
+      <a class="button button-secondary" href="{{ webcal_url }}">Subscribe in Apple or Outlook</a>
+    </div>
+    <label class="subscribe-label" for="feed-url">Private subscription link</label>
+    <input id="feed-url" class="copy-field" type="text" value="{{ feed_url }}" readonly>
+    <form method="post" action="{% url 'planner:reset_feed' %}">{% csrf_token %}<button class="text-button" type="submit">Make a new private link</button></form>
+  </section>
+</div>
+{% else %}
+<p><a class="button" href="{% url 'assistant:chat' %}">Open your assistant ↗</a></p>
+{% endif %}
+{% endblock %}

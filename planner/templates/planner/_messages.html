@@ -1,0 +1,1 @@
+{% if messages %}<div class="status-messages" role="status">{% for message in messages %}<p class="status-message status-{{ message.tags }}"><span aria-hidden="true">{% if message.tags == 'success' %}✓{% else %}ⓘ{% endif %}</span> {{ message }}</p>{% endfor %}</div>{% endif %}

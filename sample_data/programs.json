@@ -6,7 +6,10 @@
     "format": "Online",
     "time_of_day": "Morning",
     "cost": "Free",
-    "instructor": "Jordan Lee"
+    "instructor": "Jordan Lee",
+    "days": "Tuesday, Thursday",
+    "start_time": "10:00",
+    "end_time": "10:45"
   },
   {
     "id": "prog-102",
@@ -14,7 +17,10 @@
     "description": "Learn simple watercolor techniques in a small, patient class. All supplies are included.",
     "format": "In person",
     "time_of_day": "Afternoon",
-    "cost": "$5 per class"
+    "cost": "$5 per class",
+    "days": "Wednesday",
+    "start_time": "14:00",
+    "end_time": "15:30"
   },
   {
     "id": "prog-103",

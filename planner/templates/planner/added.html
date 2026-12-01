@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Added to My calendar{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">All set</p><h1>Added to My calendar</h1></div>
+<p class="status-message status-success" role="status"><span aria-hidden="true">✓</span> {{ created|length }} event{{ created|length|pluralize }} added to My calendar.</p>
+<section class="card">
+  <h2>What was added</h2>
+  <ul class="plain-list">{% for event in created %}<li><strong>{{ event.title }}</strong>: {{ event.schedule_text }}, starting {{ event.starts_on|date:"D, M j" }}.{% if event.reminder_labels %} Reminders: {{ event.reminder_labels|join:", " }}.{% else %} No reminders.{% endif %}</li>{% endfor %}</ul>
+  {% if not_selected %}<h3>What was not added</h3><ul class="plain-list">{% for document in not_selected %}<li>{{ document.title }} was not selected and has not been added to your calendar.</li>{% endfor %}</ul>{% endif %}
+</section>
+<div class="form-actions"><a class="button" href="{% url 'planner:calendar' %}">Open My calendar</a><a class="button button-secondary" href="{% url 'planner:choose' %}">Back to saved program list</a></div>
+{% endblock %}

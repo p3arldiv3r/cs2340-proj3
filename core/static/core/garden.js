@@ -73,7 +73,7 @@
   function appendAnswer(article, answer) {
     if (answer.from_web) article.append(element('p', 'web-notice', 'From the web. Our team hasn’t checked this page yet, so please confirm details on the original page.'));
     if (answer.sources?.length) {
-      const labels = { factual: 'Facts', explanation: 'Explaining', recommendation: 'Suggestions' };
+      const labels = { factual: 'Facts', explanation: 'Explaining', recommendation: 'Suggestions', program_list: 'Your list' };
       article.append(element('p', 'intent-pill', labels[answer.intent] || 'Facts'));
     }
     if (answer.recommendations?.length) {
@@ -91,13 +91,33 @@
           card.append(tags);
         }
         card.append(element('p', '', activity.description));
+        if (activity.schedule) {
+          const when = element('p', 'recommendation-schedule');
+          when.append(element('strong', '', 'When:'), ` ${activity.schedule}`);
+          card.append(when);
+        }
+        if (activity.calendar_url) card.append(calendarLink(activity.calendar_url, 'Add to My calendar', activity.title));
         list.append(card);
       }
       article.append(list);
+      if (answer.calendar_url) {
+        const actions = element('p', 'calendar-actions');
+        actions.append(calendarLink(answer.calendar_url, 'Choose programs for My calendar'));
+        article.append(actions);
+      }
     } else {
       article.append(element('div', 'answer-copy', answer.text));
     }
     appendSources(article, answer.sources);
+  }
+
+  // Calendar links go to our own choose-and-review page; only same-origin paths are used.
+  function calendarLink(href, label, title) {
+    const link = element('a', title ? 'button button-secondary calendar-link' : 'button calendar-link', label);
+    const url = new URL(href, window.location.origin);
+    if (url.origin === window.location.origin) link.href = url.pathname + url.search;
+    if (title) link.append(element('span', 'visually-hidden', `: ${title}`));
+    return link;
   }
 
   // Read aloud uses the browser's own voice, so there is nothing to install.
