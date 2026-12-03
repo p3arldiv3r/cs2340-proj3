@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Interest groups{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">Find your people</p><h1>Interest groups</h1><p>Meet people who enjoy the same things. Ask the assistant to “Find a gardening group” or “Create a group called Garden Friends”.</p><div class="form-actions"><a class="button" href="{% url 'assistant:chat' %}?question=Find%20interest%20groups">Ask the assistant</a><a class="button button-secondary" href="{% url 'groups:create' %}">Create a group</a></div></div>
+{% if request.user.is_authenticated %}<section class="card"><h2>My groups</h2><ul>{% for group in my_groups %}<li><a href="{% url 'groups:detail' group.pk %}">{{ group.name }}</a></li>{% empty %}<li>You have not joined any groups yet.</li>{% endfor %}</ul></section>{% endif %}
+<h2>Explore groups</h2><div class="activity-grid">{% for group in groups %}<article class="card"><p class="eyebrow">{{ group.interest }}</p><h2>{{ group.name }}</h2><p>{{ group.description|truncatechars:180 }}</p><a class="button button-secondary" href="{% url 'groups:detail' group.pk %}">View group</a></article>{% empty %}<section class="card"><h2>A community starts with you.</h2><p>No groups have been created yet. Create the first one around something you enjoy.</p></section>{% endfor %}</div>
+{% endblock %}

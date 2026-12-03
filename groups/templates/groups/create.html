@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Create a group{% endblock %}
+{% block content %}
+<div class="page-heading"><a href="{% url 'groups:index' %}">← Interest groups</a><p class="eyebrow">Make a new connection</p><h1>Create your group</h1><p>Review these details before creating your group. You will become its first member.</p></div>
+<section class="card form-card"><form method="post" class="form-stack">{% csrf_token %}{{ form.as_div }}<div class="form-actions"><button class="button" type="submit">Confirm and create group</button><a href="{% url 'groups:index' %}">Cancel</a></div></form></section>
+{% endblock %}

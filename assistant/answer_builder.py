@@ -36,6 +36,8 @@ class Answer:
     from_web: bool = False
     # A calendar file for every scheduled program in the answer, if any.
     calendar_url: str = ''
+    # Same-origin review pages for community group actions.
+    group_actions: tuple = ()
 
 
 NO_ANSWER = "I couldn't find an answer in our sources."

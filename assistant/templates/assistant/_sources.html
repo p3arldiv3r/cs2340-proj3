@@ -3,7 +3,7 @@
 {% for source in answer.sources %}<li><details class="source-detail">
 <summary>Source {{ source.number }}: {{ source.title }}</summary>
 <div class="source-content"><p class="record-id">Record ID: {{ source.external_id }}</p><blockquote>{{ source.excerpt }}</blockquote>
-{% if source.url %}<a href="{{ source.url }}" rel="noopener noreferrer">Read original: {{ source.title }} ↗</a>{% else %}<p class="muted">This document was provided as a file. The supporting passage is shown above.</p>{% endif %}
+{% if source.url %}<a href="{{ source.url }}" rel="noopener noreferrer">Read original: {{ source.title }} ↗</a>{% else %}<p class="muted">{% if source.external_id|slice:':6' == 'group-' %}Saved community group record. Review the group for current details.{% else %}This document was provided as a file. The supporting passage is shown above.{% endif %}</p>{% endif %}
 </div></details></li>{% endfor %}
 </ol></div>
 {% endif %}
