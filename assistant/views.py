@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 def _respond(request, question, channel):
     """Answer a question, or show or clear the list of programs suggested so far."""
+    from groups.chat import handles, answer_groups
     kind = program_list.request_type(question)
     if kind == 'clear':
         program_list.forget(request.session)
@@ -21,6 +22,8 @@ def _respond(request, question, channel):
     if kind == 'list':
         return timed_answer(program_list.list_answer, question, channel,
                             document_ids=program_list.saved(request.session))
+    if handles(question):
+        return timed_answer(answer_groups, question, channel, user=request.user)
     answer = timed_answer(answer_question, question, channel, user=request.user)
     program_list.remember(request.session, answer)
     return answer

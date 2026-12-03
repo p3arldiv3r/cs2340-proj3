@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="page-heading"><a href="{% url 'groups:index' %}">← Interest groups</a><p class="eyebrow">{{ group.interest }}</p><h1>{{ group.name }}</h1></div>
+{% include "planner/_messages.html" %}
+<section class="card form-card"><h2>About this group</h2><p>{{ group.description|linebreaksbr }}</p><p>{{ group.members.count }} member{{ group.members.count|pluralize }}</p>
+{% if is_member %}<p class="status-message">You are a member of this group.</p><h2>Your community</h2><p>Members are shown by username.</p><ul>{% for member in group.members.all %}<li>{{ member.get_username }}</li>{% endfor %}</ul>
+{% elif request.user.is_authenticated %}<p>Joining adds this group to your account and shares your username with its members.</p><form method="post">{% csrf_token %}<button class="button" type="submit">Confirm and join group</button></form>
+{% else %}<a class="button" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Sign in to join</a>{% endif %}</section>
+{% endblock %}

@@ -73,7 +73,7 @@
   function appendAnswer(article, answer) {
     if (answer.from_web) article.append(element('p', 'web-notice', 'From the web. Our team hasn’t checked this page yet, so please confirm details on the original page.'));
     if (answer.sources?.length) {
-      const labels = { factual: 'Facts', explanation: 'Explaining', recommendation: 'Suggestions', program_list: 'Your list' };
+      const labels = { factual: 'Facts', explanation: 'Explaining', recommendation: 'Suggestions', program_list: 'Your list', groups: 'Interest groups' };
       article.append(element('p', 'intent-pill', labels[answer.intent] || 'Facts'));
     }
     if (answer.recommendations?.length) {
@@ -107,6 +107,11 @@
       }
     } else {
       article.append(element('div', 'answer-copy', answer.text));
+    }
+    if (answer.group_actions?.length) {
+      const actions = element('div', 'form-actions');
+      for (const action of answer.group_actions) actions.append(calendarLink(action.url, action.label));
+      article.append(actions);
     }
     appendSources(article, answer.sources);
   }
@@ -216,7 +221,7 @@
         link.rel = 'noopener noreferrer';
         content.append(link);
       } else {
-        content.append(element('p', 'muted', 'This document was provided as a file. The supporting passage is shown above.'));
+        content.append(element('p', 'muted', source.external_id?.startsWith('group-') ? 'Saved community group record. Review the group for current details.' : 'This document was provided as a file. The supporting passage is shown above.'));
       }
       details.append(content);
       item.append(details);
