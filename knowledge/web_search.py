@@ -7,8 +7,10 @@ knowledge base without that review.
 """
 import json
 import logging
+import re
 from urllib.error import URLError
 from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F
@@ -60,11 +62,15 @@ def search_web(question, top_k=2):
         chunks = preprocess(str(result.get('raw_content') or result.get('content') or ''))
         if not chunks:
             continue
-        best = max(chunks, key=lambda chunk: len(query & set(terms(chunk))))
+        # Tavily's "content" holds the passages most related to the question,
+        # separated by "[...]"; the page's full text often opens with menus.
+        # Prefer those passages, and fall back to the full text.
+        focused = '\n\n'.join(piece for piece in (clean_text(p) for p in str(result.get('content') or '').split('[...]')) if piece)
+        best = max([focused] + chunks, key=lambda chunk: len(query & set(terms(chunk))))
         score = len(query & set(terms(best)))
         if not score:
             continue
-        title = clean_text(str(result.get('title') or '')) or url
+        title = _readable_title(str(result.get('title') or ''), url)
         # Unsaved records, shaped like our own, so answers are built the same way.
         source = Source(method=APPROVED_METHOD, location=url)
         document = Document(source=source, external_id=url, title=title[:500],
@@ -72,6 +78,17 @@ def search_web(question, top_k=2):
         passages.append(Passage(Chunk(document=document, position=0, text=best), score))
     passages.sort(key=lambda passage: -passage.score)
     return passages[:top_k]
+
+
+def _readable_title(title, url):
+    """"Sleeping Well | Cancer Survivors | CDC" -> "Sleeping Well (cdc.gov)"."""
+    title = clean_text(title)
+    page = re.split(r'\s+[|–—]\s+|\s+-\s+', title)[0].strip()
+    site = urlsplit(url).hostname or ''
+    site = site[4:] if site.startswith('www.') else site
+    if len(page) < 4:
+        page = title or site
+    return f'{page} ({site})' if site else page
 
 
 def queue_for_review(passages, cited_urls):

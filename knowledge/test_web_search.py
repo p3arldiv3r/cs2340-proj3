@@ -71,6 +71,30 @@ class WebSearchFallbackTests(TestCase):
             answer_question('Where can I do chair yoga?', allow_web=False)
         search.assert_not_called()
 
+    def test_web_answer_skips_page_furniture_and_explains(self):
+        # The shape of a real answer that came back as logos and reading times.
+        cdc = {'url': 'https://www.cdc.gov/cancer-survivors/sleep.html',
+               'title': 'Sleeping Well | Cancer Survivors | CDC',
+               'content': 'Most adults need at least 7 hours of sleep each night.',
+               'raw_content': 'What to know. Sleep allows your body to refresh, replenish, and rebuild. '
+                              'Most adults need at least 7 hours of sleep each night.'}
+        ncoa = {'url': 'https://www.ncoa.org/article/how-to-fall-asleep-fast',
+                'title': 'How to Fall Asleep Fast: 10 Expert-Recommended Tips',
+                'content': 'Keep a regular sleep schedule, even on weekends. [...] '
+                           'Keep your bedroom dark, quiet, and cool so you can sleep better at night.',
+                'raw_content': 'National Council on Aging logo. How to Fall Asleep Fast: 10 Tips. '
+                               'Sleep 14 min read. Related Topics Sleep Personal Care. '
+                               'Have you memorized every blemish on your bedroom ceiling? '
+                               'Keep a regular sleep schedule, even on weekends. '
+                               'Keep your bedroom dark, quiet, and cool so you can sleep better at night.'}
+        with override_settings(TAVILY_DOMAINS=[]):
+            answer, _ = self.ask([cdc, ncoa], 'How can I sleep better at night?')
+        self.assertTrue(answer.from_web)
+        for junk in ('logo', 'min read', 'Related Topics', 'memorized'):
+            self.assertNotIn(junk, answer.text)
+        self.assertIn('dark, quiet, and cool', answer.text)
+        self.assertIn('“Sleeping Well (cdc.gov)”', answer.text)
+
     def test_popup_endpoint_reports_web_answers(self):
         with patch('knowledge.web_search._tavily', return_value=[PAGE]):
             response = Client().post(reverse('assistant:ask'), {'question': 'Where can I do chair yoga?'})

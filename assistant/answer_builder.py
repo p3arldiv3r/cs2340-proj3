@@ -57,21 +57,41 @@ def _citation(document, number, excerpt):
     )
 
 
+# Page furniture that web pages mix into their text: logos, reading times,
+# menus and sign-up prompts. A sentence containing one of these is not an answer.
+_PAGE_FURNITURE = re.compile(
+    r'\b(?:logo|\d+\s*min(?:ute)?s? read|related (?:topics|articles|posts|content)|read more|'
+    r'click here|sign (?:in|up)|log in|subscribe|newsletter|advertisement|cookies?|'
+    r'share (?:this|on)|print (?:this|page)|last (?:reviewed|updated)|page last)\b',
+    re.IGNORECASE,
+)
+
+
+def _readable(sentence):
+    """A complete statement worth quoting, not a fragment, a question or page furniture."""
+    words = sentence.split()
+    return 4 <= len(words) <= 80 and not sentence.endswith('?') and not _PAGE_FURNITURE.search(sentence)
+
+
 def _best_sentences(question, text, count, title=''):
     """Select relevant extractive sentences without adding unsupported claims."""
     # Markdown headings label a section; they don't answer anything.
     text = '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
     sentences = [' '.join(s.split()) for s in re.split(r'(?<=[.!?])\s+|\n\n', text) if s.strip()]
+    # Rhetorical questions ("Have you memorized your ceiling?") and menus
+    # never answer anything; keep them only if nothing else is left.
+    sentences = [s for s in sentences if _readable(s)] or sentences
     if not sentences:
         return ''
     query = set(terms(question))
     # Words that only name the document (e.g. "Book Circle") would favor any
     # sentence repeating the name over the one that answers the question.
     query = (query - set(terms(title))) or query
-    ranked = sorted(
-        range(len(sentences)),
-        key=lambda i: (-len(query & set(terms(sentences[i]))), i),
-    )[:count]
+    matches = [len(query & set(terms(sentence))) for sentence in sentences]
+    ranked = sorted(range(len(sentences)), key=lambda i: (-matches[i], i))[:count]
+    # Don't pad an answer with sentences that have nothing to do with the
+    # question; a record's opening line is the fallback only when none match.
+    ranked = [i for i in ranked if matches[i]] or ranked[:1]
     return ' '.join(sentences[i] for i in sorted(ranked))
 
 
@@ -246,9 +266,12 @@ def build_answer(question, retrieved, plan):
         excerpt = _best_sentences(question, passage.chunk.text, plan.sentences_per_source, document.title)
         if not excerpt:
             continue
+        # A second source must add something on topic, not just its opening line.
+        if citations and not set(terms(question)) & set(terms(excerpt)):
+            continue
         number = len(citations) + 1
         citations.append(_citation(document, number, excerpt))
-        text = f'{document.title} [{number}]\n{excerpt}'
+        text = f'From “{document.title}”:\n{excerpt} [{number}]'
         if plan.intent == 'explanation':
             metadata = _metadata_facts(document)
             if metadata:
