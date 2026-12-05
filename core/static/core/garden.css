@@ -162,23 +162,26 @@ blockquote { margin: 12px 0; padding-left: 16px; border-left: 3px solid var(--br
 .staff-menu a { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; border-radius: var(--radius-pill); font-size: .86rem; font-weight: 700; text-decoration: none; }
 .staff-menu a:hover { background: var(--bg-sage); }
 .staff-menu a[aria-current="page"] { background: var(--brand-primary); color: white; }
-.chat-popup { position: fixed; inset: auto 24px 24px auto; margin: 0; width: min(480px,calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 2px solid var(--brand-primary); border-radius: 24px; color: var(--text-primary); background: var(--bg-surface); overflow: hidden; }
+.chat-popup { position: fixed; inset: auto 24px 24px auto; margin: 0; width: min(720px,calc(100vw - 48px)); max-width: none; height: calc(100dvh - 48px); max-height: none; padding: 0; border: 2px solid var(--brand-primary); border-radius: 24px; color: var(--text-primary); background: var(--bg-surface); overflow: hidden; }
 .chat-popup[open] { display: flex; flex-direction: column; }
 .chat-popup::backdrop { background: #14201a55; }
-.popup-heading { padding: 20px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--border-soft); flex-shrink: 0; }
-.popup-heading h2 { font-size: 1.35rem; margin: 4px 0 0; }
+.popup-heading { padding: 10px 16px 10px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--border-soft); flex-shrink: 0; }
+.popup-heading h2 { font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 10px; }
 .popup-heading .eyebrow { font-size: .762rem; }
 .icon-button { min-width: 48px; min-height: 48px; border: 1px solid var(--border-strong); background: var(--bg-surface); border-radius: 50%; font-size: 1.4rem; color: var(--brand-primary); }
 .chat-popup .chat-surface { flex: 1; overflow-y: auto; }
 .chat-popup .chat-log { flex: 1 0 180px; max-height: none; min-height: 180px; }
-.chat-popup .chat-composer { flex-shrink: 0; background: var(--bg-surface); }
+.chat-popup .chat-composer { flex-shrink: 0; padding: 14px 24px 12px; background: var(--bg-surface); }
+.chat-popup .chat-composer label { margin-bottom: 6px; }
+.chat-popup .composer-note { margin-top: 6px; }
+.chat-popup .composer-note p { margin-bottom: 0; }
 .chat-popup .message { padding: 16px; }
 .chat-popup .quick-questions { gap: 8px; }
 /* Once a conversation starts, give the answer the room the starter chips took. */
 .chat-popup .chat-log:has(.chat-turn) + .quick-questions { display: none; }
 .chat-popup .chip { font-size: .8rem; padding: 8px 12px; }
-.popup-footer { border-top: 1px solid var(--border-soft); padding: 8px 24px; font-size: .8rem; flex-shrink: 0; }
-.popup-footer a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.popup-footer { border-top: 1px solid var(--border-soft); padding: 0 24px; font-size: .8rem; flex-shrink: 0; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; }
+.popup-footer a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 16px; margin: 0 0 24px; }
 .stat-grid .card { padding: 20px; }
 .stat-grid dt { font-size: .86rem; font-weight: 700; color: var(--text-secondary); }
@@ -237,7 +240,8 @@ blockquote { margin: 12px 0; padding-left: 16px; border-left: 3px solid var(--br
   .site-footer { padding: 24px 16px 190px; }
   .chat-launcher { right: 16px; bottom: 104px; min-height: 56px; padding: 10px 20px; }
   .staff-menu { right: 16px; bottom: 172px; }
-  .chat-popup { inset: 12px; width: auto; max-height: calc(100dvh - 24px); }
+  .chat-popup { inset: 12px; width: auto; height: calc(100dvh - 24px); }
+  .chat-popup .chat-composer,.popup-footer { padding-left: 16px; padding-right: 16px; }
   .chat-card-heading,.chat-log,.chat-composer { padding: 20px 16px; }
   .message { padding: 16px; }
   .quick-questions { padding: 4px 16px 24px; }
