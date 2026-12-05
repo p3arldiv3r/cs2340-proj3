@@ -2,7 +2,7 @@
   <span class="launcher-icon" aria-hidden="true">✧</span><span>Ask your assistant</span>
 </a>
 <dialog id="chat-popup" class="chat-popup" aria-labelledby="popup-title">
-  <div class="popup-heading"><div><span class="eyebrow">A little help, right here</span><h2 id="popup-title">Your assistant</h2></div><button type="button" class="icon-button" data-close-chat aria-label="Close assistant">×</button></div>
+  <div class="popup-heading"><h2 id="popup-title"><span class="assistant-symbol" aria-hidden="true">✧</span> Your assistant</h2><button type="button" class="icon-button" data-close-chat aria-label="Close assistant">×</button></div>
   {% include "assistant/_chat_surface.html" with chat_id="popup" widget=True answer=None question="" form=None %}
-  <div class="popup-footer"><a href="{% url 'assistant:chat' %}">Open full-page assistant <span aria-hidden="true">↗</span></a></div>
+  <div class="popup-footer"><a href="{% url 'core:help' %}">Help &amp; ways to talk to a person</a><a href="{% url 'assistant:chat' %}">Open full-page assistant <span aria-hidden="true">↗</span></a></div>
 </dialog>
