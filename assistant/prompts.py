@@ -24,17 +24,17 @@ PLANS = {
     'factual': PromptPlan(
         'factual',
         _GROUNDING + 'Give the requested fact directly and briefly.',
-        'Here is what I found:', 1, 1,
+        'Here’s what I found:', 1, 1,
     ),
     'explanation': PromptPlan(
         'explanation',
         _GROUNDING + 'Explain simply, with a little context and clear language.',
-        'Here is how it works:', 2, 2,
+        'Here’s what our sources say:', 2, 3,
     ),
     'recommendation': PromptPlan(
         'recommendation',
         _GROUNDING + 'Show up to two matching activities with useful details.',
-        'Here are some options:', 2, 1,
+        'Here are some options you might enjoy:', 2, 1,
     ),
 }
 
